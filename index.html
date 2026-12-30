@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IMANI GROUP</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div>
+        <h1>IMANI GROUP</h1>
+        <span class="status-pill" id="liveBadge">● Live Ledger</span>
+      </div>
+      <button id="lockBtn" class="lock-btn">🔒 Treasurer</button>
+    </div>
+
+    <div class="balance-card">
+      <div class="bal-label">AVAILABLE GROUP CASH</div>
+      <div class="bal-amount" id="netTotal">KES 0</div>
+      <div class="stats-row">
+        <div class="stat"><span>Savings</span><b id="totSavings">0</b></div>
+        <div class="stat"><span>Loans</span><b id="totLoans">0</b></div>
+        <div class="stat"><span>Fines</span><b id="totFines">0</b></div>
+        <div class="stat"><span>Expenses</span><b id="totExp">0</b></div>
+      </div>
+    </div>
+
+    <div class="notice">
+      <div class="notice-title">📢 Announcement</div>
+      <p id="announcementText">Welcome to IMANI GROUP.</p>
+    </div>
+
+    <div id="adminBar" class="admin-bar hidden">
+      <button id="btnNewMember" class="btn-primary">+ Member</button>
+      <button id="btnNewExpense" class="btn-danger">- Expense</button>
+      <button id="btnEditInfo" class="btn-secondary">📝 Notice & Rules</button>
+    </div>
+
+    <div class="section-head">
+      <h2>Members (<span id="memberCount">0</span>)</h2>
+    </div>
+    <div class="card-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th class="num">Savings</th>
+            <th class="num">Loan</th>
+            <th class="num">Fines</th>
+            <th class="admin-col hidden" style="text-align:center;">Edit</th>
+          </tr>
+        </thead>
+        <tbody id="membersBody"><tr><td colspan="5">Loading records...</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="section-head">
+      <h2>Group Expenses</h2>
+    </div>
+    <div class="card-table">
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Item</th><th class="num">Amount</th></tr>
+        </thead>
+        <tbody id="expBody"><tr><td colspan="3">Loading expenses...</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="rules-card">
+      <h2>📜 Group Rules</h2>
+      <p id="rulesText">No rules added yet.</p>
+    </div>
+
+    <footer>
+      <p id="lastUpdated">Read-Only View • IMANI GROUP</p>
+    </footer>
+  </div>
+
+  <div id="editModal" class="modal hidden">
+    <div class="modal-box">
+      <h3 id="editTitle">Update Member</h3>
+      <select id="editType">
+        <option value="savings-add">Add Savings (+)</option>
+        <option value="loans-add">Issue Loan (+)</option>
+        <option value="loans-subtract">Repay Loan (-)</option>
+        <option value="fines-add">Issue Fine (+)</option>
+        <option value="fines-subtract">Clear Fine (-)</option>
+        <option value="savings-subtract">Withdraw Savings (-)</option>
+        <option value="remove-member">🗑️ Remove Member</option>
+      </select>
+      <input type="number" id="editAmount" placeholder="Amount (KES)">
+      <div class="modal-btns">
+        <button class="cancel-modal">Cancel</button>
+        <button id="editSaveBtn" class="btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="newMemberModal" class="modal hidden">
+    <div class="modal-box">
+      <h3>Add New Member</h3>
+      <input type="text" id="newName" placeholder="Full Name">
+      <input type="tel" id="newPhone" placeholder="Phone Number">
+      <input type="number" id="newSavings" placeholder="Starting Savings (KES)" value="0">
+      <div class="modal-btns">
+        <button class="cancel-modal">Cancel</button>
+        <button id="saveMemberBtn" class="btn-primary">Add Member</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="expenseModal" class="modal hidden">
+    <div class="modal-box">
+      <h3>Record Expense</h3>
+      <input type="text" id="expDesc" placeholder="Description">
+      <input type="number" id="expAmount" placeholder="Amount (KES)">
+      <div class="modal-btns">
+        <button class="cancel-modal">Cancel</button>
+        <button id="saveExpBtn" class="btn-danger">Save Expense</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="infoModal" class="modal hidden">
+    <div class="modal-box">
+      <h3>Edit Notice & Rules</h3>
+      <label>Announcement:</label>
+      <textarea id="editAnnouncement" rows="3"></textarea>
+      <label>Group Rules:</label>
+      <textarea id="editRules" rows="4"></textarea>
+      <div class="modal-btns">
+        <button class="cancel-modal">Cancel</button>
+        <button id="saveInfoBtn" class="btn-primary">Publish</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
