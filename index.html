@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IMANI GROUP</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="money-card">
+      <span class="group-tag">IMANI GROUP</span>
+      <p class="money-title">TOTAL GROUP SAVINGS</p>
+      <div class="money-big" id="tSavings">KES 0</div>
+      <div class="mini-grid">
+        <div class="mini-box"><span>Loans Bal</span><strong id="tLoans">0</strong></div>
+        <div class="mini-box"><span>Loans Paid</span><strong id="tPaid">0</strong></div>
+        <div class="mini-box"><span>Fines</span><strong id="tFines">0</strong></div>
+        <div class="mini-box"><span>Expenses</span><strong id="tExpenses">0</strong></div>
+      </div>
+    </div>
+
+    <div id="loginBar" class="login-bar">
+      <span>🔐 Treasurer:</span>
+      <input type="password" id="pinField" inputmode="numeric" maxlength="4" placeholder="PIN (1133)" />
+      <button id="unlockBtn" class="btn-unlock" type="button">Unlock</button>
+    </div>
+
+    <div class="notice-card">
+      <div class="notice-head">
+        <span>📢 Group Announcement</span>
+        <button id="editAnnBtn" class="btn-small hidden" type="button">Edit</button>
+      </div>
+      <p id="annText">Welcome to IMANI GROUP Savings & Loan Tracker!</p>
+      <div id="annEditBox" class="hidden" style="margin-top:8px; display:flex; gap:6px;">
+        <input type="text" id="annInput" placeholder="Write announcement..." />
+        <button id="saveAnnBtn" class="btn-save" type="button">Save</button>
+      </div>
+    </div>
+
+    <div id="adminPanel" class="admin-card hidden">
+      <div class="admin-head">
+        <h3>🔓 Treasurer Mode Active</h3>
+        <button id="lockBtn" class="btn-small" type="button">Lock</button>
+      </div>
+
+      <div class="box-group">
+        <h4>Add / Update Member</h4>
+        <input type="text" id="mName" placeholder="Member Full Name" />
+        <input type="tel" id="mPhone" placeholder="Phone Number" />
+        <div class="two-col">
+          <input type="number" id="mSav" placeholder="Savings (KES)" />
+          <input type="number" id="mFine" placeholder="Fines (KES)" />
+        </div>
+        <div class="two-col">
+          <input type="number" id="mLoan" placeholder="Loan Taken (KES)" />
+          <input type="number" id="mPaid" placeholder="Loan Paid (KES)" />
+        </div>
+        <input type="date" id="mDate" />
+        <button id="saveMemberBtn" class="btn-save" type="button">Save Member</button>
+      </div>
+
+      <div class="box-group">
+        <h4>Add Group Expense</h4>
+        <input type="text" id="eItem" placeholder="Expense Item" />
+        <div class="two-col">
+          <input type="number" id="eAmt" placeholder="Amount (KES)" />
+          <input type="date" id="eDate" />
+        </div>
+        <button id="saveExpenseBtn" class="btn-save btn-orange" type="button">Save Expense</button>
+      </div>
+
+      <div class="box-group">
+        <h4>Add Group Rule</h4>
+        <input type="text" id="rText" placeholder="Write a group rule..." />
+        <button id="saveRuleBtn" class="btn-save btn-purple" type="button">Save Rule</button>
+      </div>
+    </div>
+
+    <div class="sec-title">
+      <h2>Members (<span id="mCount">0</span>)</h2>
+      <span class="pill">Tap member for dates</span>
+    </div>
+    <input type="text" id="searchBox" class="search" placeholder="🔍 Search member by name or phone..." />
+    <div id="memberList"><p class="empty">No members added yet.</p></div>
+
+    <div class="sec-title"><h2>Group Expenses</h2></div>
+    <div class="card-white">
+      <div class="exp-head"><span>Date</span><span>Item</span><span style="text-align:right">Amount</span></div>
+      <div id="expenseList"><p class="empty">No expenses recorded yet.</p></div>
+    </div>
+
+    <div class="rules-box">
+      <h3>📜 Group Rules</h3>
+      <ul id="ruleList"><li class="empty">No rules added yet.</li></ul>
+    </div>
+
+    <footer><p id="footText">Read-Only View • IMANI GROUP</p></footer>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
