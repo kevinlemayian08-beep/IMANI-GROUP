@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IMANI GROUP Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Top Colorful Summary Card -->
+    <section class="hero-card">
+      <div class="hero-top">
+        <div>
+          <p class="hero-label">TOTAL GROUP SAVINGS</p>
+          <h1 id="totalSavings">KES 0</h1>
+        </div>
+        <button id="openPinBtn" class="login-pill" type="button" onclick="askTreasurerPin()">🔐 Treasurer Login</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span>Loans Out</span>
+          <strong id="outstandingLoans">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Loans Paid</span>
+          <strong id="totalPaid">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Fines</span>
+          <strong id="totalFines">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Expenses</span>
+          <strong id="totalExpenses">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Group Announcement -->
+    <section class="announcement-card">
+      <div class="card-top">
+        <span>📢 Group Announcement</span>
+        <button id="editAnnouncementBtn" class="mini-btn hidden" type="button" onclick="editAnnouncement()">Edit</button>
+      </div>
+      <p id="announcementText">Welcome to IMANI GROUP Savings & Loan Tracker!</p>
+    </section>
+
+    <!-- Treasurer Control Panel -->
+    <section id="treasurerPanel" class="treasurer-card hidden">
+      <div class="panel-header">
+        <h3>🔓 Treasurer Controls</h3>
+        <button class="lock-btn" type="button" onclick="lockTreasurer()">Lock Mode</button>
+      </div>
+
+      <!-- Add / Update Member -->
+      <div class="form-group">
+        <h4>Add or Update Member</h4>
+        <input type="text" id="mName" placeholder="Member Full Name" />
+        <input type="tel" id="mPhone" placeholder="Phone Number (e.g. 0712...)" />
+        <div class="row-inputs">
+          <input type="number" id="mSavings" placeholder="Savings (KES)" />
+          <input type="number" id="mFines" placeholder="Fines (KES)" />
+        </div>
+        <div class="row-inputs">
+          <input type="number" id="mLoanTaken" placeholder="Loan Taken (KES)" />
+          <input type="number" id="mLoanPaid" placeholder="Loan Paid (KES)" />
+        </div>
+        <label class="field-label">Loan Due Date:</label>
+        <input type="date" id="mDueDate" />
+        <button class="primary-btn" type="button" onclick="saveMember()">Save Member Record</button>
+      </div>
+
+      <!-- Add Expense -->
+      <div class="form-group">
+        <h4>Record Group Expense</h4>
+        <input type="text" id="expItem" placeholder="Expense Item (e.g. Book & Pen)" />
+        <div class="row-inputs">
+          <input type="number" id="expAmount" placeholder="Amount (KES)" />
+          <input type="date" id="expDate" />
+        </div>
+        <button class="primary-btn orange-btn" type="button" onclick="saveExpense()">Add Expense</button>
+      </div>
+
+      <!-- Add Rule -->
+      <div class="form-group">
+        <h4>Add Group Rule</h4>
+        <input type="text" id="ruleInput" placeholder="Write a group rule..." />
+        <button class="primary-btn blue-btn" type="button" onclick="saveRule()">Add Rule</button>
+      </div>
+    </section>
+
+    <!-- Members List -->
+    <section class="section-block">
+      <div class="section-header">
+        <h2>Members (<span id="memberCount">0</span>)</h2>
+        <span class="hint-pill">Tap member for details</span>
+      </div>
+
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Search by name or phone..." oninput="renderAll()" />
+      </div>
+
+      <div id="memberList" class="member-cards-wrap">
+        <p class="empty-msg">No members added yet.</p>
+      </div>
+    </section>
+
+    <!-- Group Expenses -->
+    <section class="section-block">
+      <div class="section-header">
+        <h2>Group Expenses</h2>
+      </div>
+      <div class="table-card">
+        <div class="expense-head">
+          <span>Date</span>
+          <span>Item</span>
+          <span class="right">Amount</span>
+        </div>
+        <div id="expenseList">
+          <p class="empty-msg">No expenses recorded yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Group Rules -->
+    <section class="rules-card">
+      <h3>📜 Group Rules</h3>
+      <ul id="rulesList">
+        <li class="empty-msg">No rules added yet.</li>
+      </ul>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <p id="footerStatus">Read-Only View • IMANI GROUP</p>
+    </footer>
+  </div>
+
+  <!-- Clean, Self-Contained App Script -->
+  <script>
+    // 1. PASTE YOUR REAL FIREBASE CONFIG HERE
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_https://firebaseapp.com",
+      databaseURL: "https://YOUR_https://firebaseio.com",
+      projectId: "YOUR_PROJECT",
+      storageBucket: "YOUR_https://appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const TREASURER_PIN = "1133";
+    const ROOT_PATH = "imani_ledger/" + TREASURER_PIN;
+    let isTreasurer = false;
+
+    let currentData = {
+      announcement: "Welcome to IMANI GROUP Savings & Loan Tracker!",
+      members: {},
+      expenses: {},
+      rules: {}
+    };
+
+    // 2. TREASURER PIN BUTTON (Works 100% offline/online immediately)
+    function askTreasurerPin() {
+      const entered = prompt("Enter Treasurer PIN:");
+      if (entered === null) return;
+      if (entered.trim() === TREASURER_PIN) {
+        isTreasurer = true;
+        document.getElementById("openPinBtn").classList.add("hidden");
+        document.getElementById("treasurerPanel").classList.remove("hidden");
+        document.getElementById("editAnnouncementBtn").classList.remove("hidden");
+        document.getElementById("footerStatus").textContent = "🔓 Treasurer Mode Active • IMANI GROUP";
+        renderAll();
+      } else {
+        alert("Incorrect PIN. Try 1133.");
+      }
+    }
+
+    function lockTreasurer() {
+      isTreasurer = false;
+      document.getElementById("treasurerPanel").classList.add("hidden");
+      document.getElementById("editAnnouncementBtn").classList.add("hidden");
+      document.getElementById("openPinBtn").classList.remove("hidden");
+      document.getElementById("footerStatus").textContent = "Read-Only View • IMANI GROUP";
+      renderAll();
+    }
+
+    // 3. DIRECT FIREBASE REST API SYNC (No external script imports that can fail!)
+    function getDbUrl(subPath) {
+      const base = firebaseConfig.databaseURL.replace(/\/$/, "");
+      return base + "/" + ROOT_PATH + (subPath ? "/" + subPath : "") + ".json";
+    }
+
+    async function loadFromFirebase() {
+      if (firebaseConfig.databaseURL.includes("YOUR_PROJECT")) return;
+      try {
+        const res = await fetch(getDbUrl(""));
+        const data = await res.json();
+        if (data && !data.error) {
+          currentData = {
+            announcement: data.announcement || "Welcome to IMANI GROUP Savings & Loan Tracker!",
+            members: data.members || {},
+            expenses: data.expenses || {},
+            rules: data.rules || {}
+          };
+          renderAll();
+        }
+      } catch (e) {
+        console.error("Load error:", e);
+      }
+    }
+
+    async function writeToFirebase(subPath, payload, method) {
+      if (firebaseConfig.databaseURL.includes("YOUR_PROJECT")) {
+        alert("Please paste your real firebaseConfig inside index.html first!");
+        return false;
+      }
+      try {
+        const res = await fetch(getDbUrl(subPath), {
+          method: method || "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (result && result.error) {
+          alert("Firebase Error: " + result.error);
+          return false;
+        }
+        await loadFromFirebase();
+        return true;
+      } catch (e) {
+        alert("Network error: " + e.message);
+        return false;
+      }
+    }
+
+    // 4. TREASURER SAVE FUNCTIONS
+    async function editAnnouncement() {
+      const updated = prompt("Update Group Announcement:", currentData.announcement);
+      if (updated !== null && updated.trim() !== "") {
+        await writeToFirebase("announcement", updated.trim(), "PUT");
+      }
+    }
+
+    async function saveMember() {
+      const name = document.getElementById("mName").value.trim();
+      const phone = document.getElementById("mPhone").value.trim();
+      const savings = parseFloat(document.getElementById("mSavings").value) || 0;
+      const fines = parseFloat(document.getElementById("mFines").value) || 0;
+      const loanTaken = parseFloat(document.getElementById("mLoanTaken").value) || 0;
+      const loanPaid = parseFloat(document.getElementById("mLoanPaid").value) || 0;
+      const dueDate = document.getElementById("mDueDate").value || "Not set";
+
+      if (!name) return alert("Please enter the member's name.");
+
+      const memberKey = name.toLowerCase().replace(/[^a-z0-9]/g, "_");
+      const ok = await writeToFirebase("members/" + memberKey, {
+        name: name,
+        phone: phone,
+        savings: savings,
+        fines: fines,
+        loanTaken: loanTaken,
+        loanPaid: loanPaid,
+        dueDate: dueDate,
+        updatedAt: new Date().toLocaleDateString()
+      }, "PUT");
+
+      if (ok) {
+        document.getElementById("mName").value = "";
+        document.getElementById("mPhone").value = "";
+        document.getElementById("mSavings").value = "";
+        document.getElementById("mFines").value = "";
+        document.getElementById("mLoanTaken").value = "";
+        document.getElementById("mLoanPaid").value = "";
